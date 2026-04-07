@@ -1,43 +1,43 @@
 # ============================================================================
-# GCS Bucket Module - Outputs
+# Filestore Instance Module - Outputs
 # ============================================================================
 
-output "bucket_id" {
-  description = "The ID of the GCS bucket."
-  value       = google_storage_bucket.this.id
+output "instance_id" {
+  description = "The fully-qualified resource name of the Filestore instance."
+  value       = google_filestore_instance.this.id
 }
 
-output "bucket_name" {
-  description = "The name of the GCS bucket."
-  value       = google_storage_bucket.this.name
+output "instance_name" {
+  description = "The short name of the Filestore instance."
+  value       = google_filestore_instance.this.name
 }
 
-output "bucket_project" {
-  description = "The project ID where the bucket is created."
-  value       = google_storage_bucket.this.project
+output "project" {
+  description = "The GCP project ID where the instance was created."
+  value       = google_filestore_instance.this.project
 }
 
-output "bucket_location" {
-  description = "The location of the GCS bucket."
-  value       = google_storage_bucket.this.location
+output "location" {
+  description = "The zone or region where the instance is deployed."
+  value       = google_filestore_instance.this.location
 }
 
-output "bucket_url" {
-  description = "The URL of the GCS bucket."
-  value       = google_storage_bucket.this.url
+output "tier" {
+  description = "The service tier of the instance."
+  value       = google_filestore_instance.this.tier
 }
 
-output "bucket_self_link" {
-  description = "The self link of the GCS bucket resource."
-  value       = google_storage_bucket.this.self_link
+output "networks" {
+  description = "The network configuration of the instance."
+  value       = google_filestore_instance.this.networks
 }
 
-output "bucket_storage_class" {
-  description = "The storage class of the GCS bucket."
-  value       = google_storage_bucket.this.storage_class
+output "file_shares" {
+  description = "The file share configuration of the instance."
+  value       = google_filestore_instance.this.file_shares
 }
 
-output "bucket_force_destroy" {
-  description = "Whether force_destroy is enabled for the GCS bucket."
-  value       = google_storage_bucket.this.force_destroy
+output "create_time" {
+  description = "The creation timestamp of the instance."
+  value       = google_filestore_instance.this.create_time
 }

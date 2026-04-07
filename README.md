@@ -1,60 +1,153 @@
-# Terraform Module for GCS Bucket
+# terraform-google-filestore
 
-![Release](https://github.com/subhamay-bhattacharyya-tf/terraform-google-module-template/actions/workflows/ci.yaml/badge.svg)&nbsp;![GCP](https://img.shields.io/badge/GCP-4285F4?logo=googlecloud&logoColor=white)&nbsp;![Commit Activity](https://img.shields.io/github/commit-activity/t/subhamay-bhattacharyya-tf/terraform-google-module-template)&nbsp;![Last Commit](https://img.shields.io/github/last-commit/subhamay-bhattacharyya-tf/terraform-google-module-template)&nbsp;![Release Date](https://img.shields.io/github/release-date/subhamay-bhattacharyya-tf/terraform-google-module-template)&nbsp;![Repo Size](https://img.shields.io/github/repo-size/subhamay-bhattacharyya-tf/terraform-google-module-template)&nbsp;![File Count](https://img.shields.io/github/directory-file-count/subhamay-bhattacharyya-tf/terraform-google-module-template)&nbsp;![Issues](https://img.shields.io/github/issues/subhamay-bhattacharyya-tf/terraform-google-module-template)&nbsp;![Top Language](https://img.shields.io/github/languages/top/subhamay-bhattacharyya-tf/terraform-google-module-template)&nbsp;![Built with Claude Code](https://img.shields.io/badge/Built%20with-Claude%20Code-623CE4?logo=anthropic&logoColor=white)&nbsp;![Custom Endpoint](https://img.shields.io/endpoint?url=https://gist.githubusercontent.com/bsubhamay/476e6e7583432e960e6de16d5223e6a3/raw/terraform-google-module-template.json?)
+![Release](https://github.com/subhamay-bhattacharyya-tf/terraform-google-firestore/actions/workflows/ci.yaml/badge.svg)&nbsp;![GCP](https://img.shields.io/badge/GCP-4285F4?logo=googlecloud&logoColor=white)&nbsp;![Commit Activity](https://img.shields.io/github/commit-activity/t/subhamay-bhattacharyya-tf/terraform-google-firestore)&nbsp;![Last Commit](https://img.shields.io/github/last-commit/subhamay-bhattacharyya-tf/terraform-google-firestore)&nbsp;![Release Date](https://img.shields.io/github/release-date/subhamay-bhattacharyya-tf/terraform-google-firestore)&nbsp;![Repo Size](https://img.shields.io/github/repo-size/subhamay-bhattacharyya-tf/terraform-google-firestore)&nbsp;![File Count](https://img.shields.io/github/directory-file-count/subhamay-bhattacharyya-tf/terraform-google-firestore)&nbsp;![Issues](https://img.shields.io/github/issues/subhamay-bhattacharyya-tf/terraform-google-firestore)&nbsp;![Top Language](https://img.shields.io/github/languages/top/subhamay-bhattacharyya-tf/terraform-google-firestore)&nbsp;![Built with Claude Code](https://img.shields.io/badge/Built%20with-Claude%20Code-623CE4?logo=anthropic&logoColor=white)&nbsp;![Custom Endpoint](https://img.shields.io/endpoint?url=https://gist.githubusercontent.com/bsubhamay/476e6e7583432e960e6de16d5223e6a3/raw/terraform-google-firestore.json?)&nbsp;![Terraform Version](https://img.shields.io/badge/terraform-%3E%3D1.3-blue)&nbsp;![Provider Version](https://img.shields.io/badge/google-%3E%3D7.23-blue)
 
-A Terraform module for creating and managing a **Google Cloud Storage (GCS) bucket** on GCP.
+A Terraform module for creating and managing a **Google Filestore instance** on GCP.
+
+---
 
 ## Overview
 
-This module provisions a single `google_storage_bucket` resource via the `terraform-google-module-template` module. It accepts a small set of flat input variables and assembles the required `gcs_config` object, enforcing `uniform_bucket_level_access = true` and `public_access_prevention = "enforced"` by default.
+This module provisions a single `google_filestore_instance` resource. It accepts one structured input variable (`firestore_instance_config`) and derives the instance name from `project_code`, `base_name`, `location`, and `environment`. All validation — naming rules, tier enum, capacity floor, file share name format, and deletion protection consistency — lives in `variables.tf`.
 
-## Requirements
-
-| Requirement | Version |
-|---|---|
-| Terraform | >= 1.3.0 |
-| Google Provider | >= 7.23.0 |
+---
 
 ## Usage
 
 ```hcl
-module "gcs_bucket" {
-  source = "github.com/subhamay-bhattacharyya-tf/terraform-google-module-template"
+module "filestore" {
+  source = "github.com/subhamay-bhattacharyya-tf/terraform-google-firestore"
 
-  bucket_name = "my-portfolio-bucket"
-  project_id  = "portfolio-site"
-  location    = "US"
-  environment = "prod"
+  environment  = "prod"
+  project_code = "myproj"
+  region       = "us-central1"
+
+  firestore_instance_config = {
+    base_name   = "nfs-primary"
+    capacity_gb = 1024
+    network     = "default"
+
+    # Optional
+    location    = "us-central1-a"
+    tier        = "BASIC_HDD"
+    labels = {
+      environment = "prod"
+      team        = "platform"
+    }
+  }
 }
 ```
 
-## Input Variables
+---
+
+## Requirements
+
+| Name      | Version   |
+|-----------|-----------|
+| terraform | >= 1.3.0  |
+| google    | >= 7.23.0 |
+
+**Additional prerequisites:**
+- GCP credentials with `file.instances.*` and `file.locations.get` permissions
+- A VPC network in the target project (referenced by `network`)
+- For CMEK: an existing Cloud KMS key ring and crypto key with `roles/cloudkms.cryptoKeyEncrypterDecrypter` granted to the Filestore service account
+
+---
+
+## Inputs
+
+<!-- AUTO-GENERATED by terraform-docs — do not edit manually -->
 
 | Name | Description | Type | Default | Required |
-|---|---|---|---|---|
-| `bucket_name` | Name of the GCS bucket | `string` | — | yes |
-| `project_id` | GCP project ID | `string` | `"portfolio-site"` | no |
-| `region` | GCP region | `string` | `"us-central1"` | no |
-| `location` | GCS bucket location | `string` | `"US"` | no |
-| `storage_class` | Storage class | `string` | `"STANDARD"` | no |
-| `force_destroy` | Force-destroy bucket on destroy | `bool` | `false` | no |
-| `versioning` | Enable object versioning | `bool` | `false` | no |
-| `labels` | Additional labels | `map(string)` | `{}` | no |
-| `project` | Project label value | `string` | `"portfolio-site"` | no |
-| `environment` | Environment label value | `string` | `"dev"` | no |
+|------|-------------|------|---------|:--------:|
+| environment | Deployment environment (`devl`, `test`, `prod`) | `string` | n/a | **yes** |
+| project\_code | Short project identifier used in resource naming | `string` | n/a | **yes** |
+| firestore\_instance\_config | Filestore instance configuration object | `object(...)` | n/a | **yes** |
+| region | GCP region for the provider | `string` | `"us-central1"` | no |
+| firestore\_instance\_config.base\_name | Base name component used in the instance name | `string` | n/a | **yes** |
+| firestore\_instance\_config.capacity\_gb | Storage capacity in GiB (min 1024) | `number` | n/a | **yes** |
+| firestore\_instance\_config.network | VPC network name or self-link | `string` | n/a | **yes** |
+| firestore\_instance\_config.location | Region or zone for the instance | `string` | `"us-central1"` | no |
+| firestore\_instance\_config.tier | Filestore service tier | `string` | `"BASIC_HDD"` | no |
+| firestore\_instance\_config.file\_share\_name | NFS export name (max 16 chars, alphanumeric) | `string` | `"vol1"` | no |
+| firestore\_instance\_config.description | Human-readable description | `string` | `null` | no |
+| firestore\_instance\_config.labels | GCP resource labels | `map(string)` | `{}` | no |
+| firestore\_instance\_config.kms\_key\_name | CMEK key resource name | `string` | `null` | no |
+| firestore\_instance\_config.deletion\_protection\_enabled | Prevent accidental deletion | `bool` | `false` | no |
+| firestore\_instance\_config.deletion\_protection\_reason | Required when deletion protection is enabled | `string` | `null` | no |
+
+---
 
 ## Outputs
 
+<!-- AUTO-GENERATED by terraform-docs — do not edit manually -->
+
 | Name | Description |
+|------|-------------|
+| instance\_id | The fully-qualified resource name of the Filestore instance |
+| instance\_name | The short name of the Filestore instance |
+| project | The GCP project ID where the instance was created |
+| location | The zone or region where the instance is deployed |
+| tier | The service tier of the instance |
+| networks | The network configuration of the instance |
+| file\_shares | The file share configuration of the instance |
+| create\_time | The creation timestamp of the instance |
+
+---
+
+## Resources
+
+| Name | Type |
+|------|------|
+| [google_filestore_instance.this](https://registry.terraform.io/providers/hashicorp/google/latest/docs/resources/filestore_instance) | resource |
+
+---
+
+## Examples
+
+> Each example is a standalone, runnable Terraform configuration stored in `examples/filestore/<name>/` with its own `README.md` and terraform validation.
+
+| Example | Description |
 |---|---|
-| `bucket_id` | The ID of the GCS bucket |
-| `bucket_name` | The name of the GCS bucket |
-| `bucket_project` | The project ID where the bucket is created |
-| `bucket_location` | The location of the GCS bucket |
-| `bucket_url` | The URL of the GCS bucket |
-| `bucket_self_link` | The self link of the GCS bucket resource |
-| `bucket_storage_class` | The storage class of the GCS bucket |
-| `bucket_force_destroy` | Whether force_destroy is enabled |
+| [basic](examples/filestore/basic/) | Minimal BASIC_HDD instance with all defaults |
+| [basic-ssd](examples/filestore/basic-ssd/) | BASIC_SSD tier for low-latency NFS |
+| [high-scale-ssd](examples/filestore/high-scale-ssd/) | HIGH_SCALE_SSD for high-throughput workloads |
+| [enterprise](examples/filestore/enterprise/) | ENTERPRISE tier with regional HA |
+| [with-deletion-protection](examples/filestore/with-deletion-protection/) | Instance protected from accidental deletion |
+| [with-kms](examples/filestore/with-kms/) | CMEK encryption at rest |
+| [with-labels](examples/filestore/with-labels/) | Resource labelling for cost attribution |
+| [with-custom-share](examples/filestore/with-custom-share/) | Custom NFS export name and description |
+| [complete](examples/filestore/complete/) | All features enabled |
+
+---
+
+## Notes & Caveats
+
+> **Destructive operation:** Destroying this module will permanently delete the Filestore instance and all data on its file shares. Ensure all NFS clients have unmounted the share before running `terraform destroy`.
+
+- Setting `deletion_protection_enabled = true` prevents accidental destruction. You must set it to `false` and re-apply before `terraform destroy` will succeed.
+- `location` defaults to a region (`us-central1`). ENTERPRISE and REGIONAL tiers require a region; BASIC_*, HIGH_SCALE_SSD, and ZONAL tiers require a zone (e.g. `us-central1-a`). Override accordingly.
+- CMEK (`kms_key_name`) requires the Filestore service account to have `roles/cloudkms.cryptoKeyEncrypterDecrypter` on the key before apply.
+
+---
+
+## Contributing
+
+See [CONTRIBUTING.md](./CONTRIBUTING.md) for full guidelines.
+
+```bash
+git clone git@github.com:subhamay-bhattacharyya-tf/terraform-google-firestore.git
+cd terraform-google-firestore
+terraform fmt -recursive
+terraform validate
+```
+
+1. Fork the repository and create a feature branch (`git checkout -b feat/my-feature`)
+2. Run `terraform fmt`, `terraform validate`, and `terraform-docs .`
+3. Add or update tests under `test/` (Terratest)
+4. Open a pull request against `main` with a clear description of changes
+
+---
 
 ## CI / Workload Identity Federation Setup
 
@@ -62,10 +155,10 @@ The Terratest job authenticates to GCP via [Workload Identity Federation](https:
 
 ```bash
 gcloud iam service-accounts add-iam-policy-binding \
-    "sa-17-cloud-storage@prj-17-cloud-storage-16748.iam.gserviceaccount.com" \
-    --project="prj-17-cloud-storage-16748" \
+    "<service-account-email>" \
+    --project="prj-14-cloud-firestore-16748" \
     --role="roles/iam.workloadIdentityUser" \
-    --member="principalSet://iam.googleapis.com/projects/578842011545/locations/global/workloadIdentityPools/github-actions/attribute.repository/subhamay-bhattacharyya-tf/terraform-google-module-template"
+    --member="principalSet://iam.googleapis.com/projects/<project-number>/locations/global/workloadIdentityPools/github-actions/attribute.repository/subhamay-bhattacharyya-tf/terraform-google-firestore"
 ```
 
 The three repository variables required by the CI workflow are:
@@ -76,6 +169,8 @@ The three repository variables required by the CI workflow are:
 | `GCP_WORKLOAD_IDENTITY_PROVIDER` | Full WIF provider resource name |
 | `GCP_SERVICE_ACCOUNT` | Service account email to impersonate |
 
+---
+
 ## License
 
-Apache 2.0 — see [LICENSE](LICENSE).
+MIT © 2026 Subhamay Bhattacharyya — see [LICENSE](LICENSE) for full terms.

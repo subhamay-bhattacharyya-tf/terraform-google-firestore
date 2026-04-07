@@ -1,0 +1,215 @@
+---
+name: tf-mod-readme
+description: >
+  Generates and standardizes README.md files for Terraform modules following
+  a consistent structure: title, overview, usage block, requirements,
+  inputs/outputs tables, resources, examples, notes/caveats, contributing,
+  and license. Use this skill whenever a user asks to create, write, scaffold,
+  update, or improve a README for a Terraform module — even if they phrase it
+  as "document my module", "add docs to this tf module", "standardize our
+  module READMEs", or "what should a Terraform README look like". Also trigger
+  when the user shares a .tf file or module directory and asks for
+  documentation. Produces terraform-docs-compatible tables and applies
+  required/optional/conditional tagging to each section.
+disable-model-invocation: true
+---
+
+> **Auto-resolve:** Before generating any output, derive `<repository-name>` by running `basename $(git rev-parse --show-toplevel)` in the current working directory. Use the result everywhere `<repository-name>` appears below. Do not prompt the user for it.
+
+> **Gist badge setup:** Before writing the README, check whether the file `<repository-name>.json` exists in gist `476e6e7583432e960e6de16d5223e6a3` by running:
+> ```bash
+> gh gist view 476e6e7583432e960e6de16d5223e6a3 --files
+> ```
+> If `<repository-name>.json` is **not listed**, create it by writing a temporary file and adding it to the gist:
+> ```bash
+> printf '{\n  "schemaVersion": 1,\n  "label": "status",\n  "message": "in progress",\n  "color": "yellow",\n  "style": "flat"\n}' > /tmp/<repository-name>.json
+> gh gist edit 476e6e7583432e960e6de16d5223e6a3 --add /tmp/<repository-name>.json
+> ```
+> Only then proceed to generate the README. The badge URL remains `https://img.shields.io/endpoint?url=https://gist.githubusercontent.com/bsubhamay/476e6e7583432e960e6de16d5223e6a3/raw/<repository-name>.json?` regardless.
+
+# terraform-<provider>-<module-name>
+
+
+![Release](https://github.com/subhamay-bhattacharyya-tf/<repository-name>/actions/workflows/ci.yaml/badge.svg)&nbsp;![GCP](https://img.shields.io/badge/GCP-4285F4?logo=googlecloud&logoColor=white)&nbsp;![Commit Activity](https://img.shields.io/github/commit-activity/t/subhamay-bhattacharyya-tf/<repository-name>)&nbsp;![Last Commit](https://img.shields.io/github/last-commit/subhamay-bhattacharyya-tf/<repository-name>)&nbsp;![Release Date](https://img.shields.io/github/release-date/subhamay-bhattacharyya-tf/<repository-name>)&nbsp;![Repo Size](https://img.shields.io/github/repo-size/subhamay-bhattacharyya-tf/<repository-name>)&nbsp;![File Count](https://img.shields.io/github/directory-file-count/subhamay-bhattacharyya-tf/<repository-name>)&nbsp;![Issues](https://img.shields.io/github/issues/subhamay-bhattacharyya-tf/<repository-name>)&nbsp;![Top Language](https://img.shields.io/github/languages/top/subhamay-bhattacharyya-tf/<repository-name>)&nbsp;![Built with Claude Code](https://img.shields.io/badge/Built%20with-Claude%20Code-623CE4?logo=anthropic&logoColor=white)&nbsp;![Custom Endpoint](https://img.shields.io/endpoint?url=https://gist.githubusercontent.com/bsubhamay/476e6e7583432e960e6de16d5223e6a3/raw/<repository-name>.json?)&nbsp;![Terraform Version](https://img.shields.io/badge/terraform-%3E%3D1.3-blue)&nbsp;![Provider Version](https://img.shields.io/badge/google-%3E%3D7.23-blue)
+
+One-line summary of what this module provisions.
+
+---
+
+## Overview
+
+2–4 sentences describing the purpose of the module, the primary resources it
+creates, and the problem it solves. Avoid repeating the title. Focus on the
+"why" and what AWS/GCP/Azure resources are managed.
+
+**Example:**
+This module creates a production-ready VPC on AWS including public and private
+subnets across multiple availability zones. It provisions an Internet Gateway,
+NAT Gateways, and route tables following AWS best practices for network
+isolation.
+
+---
+
+## Usage
+
+```hcl
+module "<module_name>" {
+  source  = "subhamay-bhattacharyya-tf/<module-name>/google"
+  version = "~> 1.0"
+
+  environment  = "prod"
+  project_code = "myproj"
+  region       = "us-central1"
+
+  # Required inputs
+  firestore_instance_config = {
+    base_name   = "nfs-primary"
+    capacity_gb = 1024
+    network     = "default"
+
+    # Optional inputs
+    location    = "us-central1"
+    tier        = "BASIC_HDD"
+    file_share_name = "vol1"
+    labels = {
+      environment = "prod"
+      team        = "platform"
+    }
+  }
+}
+```
+
+---
+
+## Requirements
+
+| Name      | Version   |
+|-----------|-----------|
+| terraform | >= 1.3.0  |
+| google    | >= 7.23.0 |
+
+**Additional prerequisites:**
+- GCP credentials with the following permissions: `file.instances.*`, `file.locations.get`
+- A VPC network in the target project (referenced by `network` in `firestore_instance_config`)
+- For CMEK: an existing Cloud KMS key ring and crypto key with `roles/cloudkms.cryptoKeyEncrypterDecrypter` granted to the Filestore service account
+
+---
+
+## Inputs
+
+<!-- AUTO-GENERATED by terraform-docs — do not edit manually -->
+
+| Name | Description | Type | Default | Required |
+|------|-------------|------|---------|:--------:|
+| environment | Deployment environment (`devl`, `test`, `prod`) | `string` | n/a | **yes** |
+| project\_code | Short project identifier used in resource naming | `string` | n/a | **yes** |
+| firestore\_instance\_config | Filestore instance configuration object | `object(...)` | n/a | **yes** |
+| region | GCP region for the provider | `string` | `"us-central1"` | no |
+| firestore\_instance\_config.base\_name | Base name component used in the instance name | `string` | n/a | **yes** |
+| firestore\_instance\_config.capacity\_gb | Storage capacity in GiB | `number` | n/a | **yes** |
+| firestore\_instance\_config.network | VPC network name or self-link | `string` | n/a | **yes** |
+| firestore\_instance\_config.location | Region or zone for the instance | `string` | `"us-central1"` | no |
+| firestore\_instance\_config.tier | Filestore service tier | `string` | `"BASIC_HDD"` | no |
+| firestore\_instance\_config.file\_share\_name | NFS export name | `string` | `"vol1"` | no |
+| firestore\_instance\_config.labels | GCP resource labels | `map(string)` | `{}` | no |
+| firestore\_instance\_config.kms\_key\_name | CMEK key resource name | `string` | `null` | no |
+| firestore\_instance\_config.deletion\_protection\_enabled | Prevent accidental deletion | `bool` | `false` | no |
+
+---
+
+## Outputs
+
+<!-- AUTO-GENERATED by terraform-docs — do not edit manually -->
+
+| Name | Description |
+|------|-------------|
+| instance\_id | The fully-qualified resource name of the Filestore instance |
+| instance\_name | The short name of the Filestore instance |
+| project | The GCP project ID where the instance was created |
+| location | The zone or region where the instance is deployed |
+| tier | The service tier of the instance |
+| networks | The network configuration of the instance (list of network objects) |
+| file\_shares | The file share configuration of the instance (list of file share objects) |
+| create\_time | The creation timestamp of the instance |
+
+---
+
+## Resources
+
+| Name | Type |
+|------|------|
+| [google_filestore_instance.this](https://registry.terraform.io/providers/hashicorp/google/latest/docs/resources/filestore_instance) | resource |
+| [google_kms_crypto_key.this](https://registry.terraform.io/providers/hashicorp/google/latest/docs/data-sources/kms_crypto_key) | data source |
+
+---
+
+## Examples
+
+
+> Each example is a standalone, runnable Terraform configuration stored in
+> `examples/<name>/` with its own `README.md` and terraform validation.
+
+---
+
+## Notes & Caveats
+
+> **Destructive operation:** Destroying this module will permanently delete
+> the Filestore instance and all data on its file shares. Ensure all NFS
+> clients have unmounted the share before running `terraform destroy`.
+
+- Setting `deletion_protection_enabled = true` prevents accidental destruction.
+  You must set it to `false` and re-apply before `terraform destroy` will succeed.
+- `location` defaults to a region (e.g. `us-central1`). ENTERPRISE and REGIONAL
+  tiers require a region; BASIC_*, HIGH_SCALE_SSD, and ZONAL tiers require a
+  zone (e.g. `us-central1-a`). Override accordingly when specifying a zonal tier.
+- CMEK (`kms_key_name`) requires the Filestore service account to have
+  `roles/cloudkms.cryptoKeyEncrypterDecrypter` on the key before apply.
+- NFS IP ranges in `nfs_export_options` must be valid CIDR blocks; overlapping
+  ranges across export option entries will cause a provider error.
+
+---
+
+## Contributing
+
+See [CONTRIBUTING.md](./CONTRIBUTING.md) for full guidelines.
+
+```bash
+# Quick start
+git clone git@github.com:subhamay-bhattacharyya-tf/terraform-google-firestore.git
+cd terraform-google-firestore
+terraform fmt -recursive
+terraform validate
+```
+
+1. Fork the repository and create a feature branch (`git checkout -b feat/my-feature`)
+2. Run `terraform fmt`, `terraform validate`, and `terraform-docs .`
+3. Add or update tests under `test/` (Terratest)
+4. Open a pull request against `main` with a clear description of changes
+
+---
+
+## CI / Workload Identity Federation Setup
+
+The Terratest job authenticates to GCP via [Workload Identity Federation](https://cloud.google.com/iam/docs/workload-identity-federation) (service account impersonation). If the job fails with `Permission 'iam.serviceAccounts.getAccessToken' denied`, grant the WIF pool principal the required IAM binding:
+
+```bash
+gcloud iam service-accounts add-iam-policy-binding \
+    "<service-account-email>" \
+    --project="<gcp-project-id>" \
+    --role="roles/iam.workloadIdentityUser" \
+    --member="principalSet://iam.googleapis.com/projects/<project-number>/locations/global/workloadIdentityPools/<pool-name>/attribute.repository/<github-org>/<repository-name>"
+```
+
+The three repository variables required by the CI workflow are:
+
+| Variable | Description |
+| --- | --- |
+| `GCP_PROJECT_ID` | GCP project ID passed as `GOOGLE_CLOUD_PROJECT` to Terratest |
+| `GCP_WORKLOAD_IDENTITY_PROVIDER` | Full WIF provider resource name |
+| `GCP_SERVICE_ACCOUNT` | Service account email to impersonate |
+
+---
+
+## License
+
+MIT © 2026 Your Organization — see [LICENSE](../../../LICENSE) for full terms.
